@@ -8,6 +8,7 @@
 	import { browser } from '$app/environment';
 	import { Header } from '$components';
 	import { inject } from '@vercel/analytics';
+	import { injectSpeedInsights } from '@vercel/speed-insights/sveltekit';
 
 	interface Props {
 		data: {
@@ -129,10 +130,11 @@
 		}
 	});
 
-	// Initialize Vercel Analytics (privacy-focused, no cookies)
+	// Initialize Vercel Analytics & Speed Insights (privacy-focused, no cookies)
 	$effect(() => {
 		if (browser) {
 			inject();
+			injectSpeedInsights();
 		}
 	});
 </script>
