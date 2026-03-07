@@ -225,6 +225,62 @@
 			</div>
 		</section>
 
+		<!-- Learning Profile -->
+		<section class="settings-section">
+			<h2 class="section-title">Learning Profile</h2>
+			<p class="section-description">Update your role, goals, and API configuration</p>
+			<div class="profile-links">
+				<a href="/onboarding/role-selection?from=settings" class="profile-link">
+					<div class="profile-link-icon">
+						<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+							<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+							<circle cx="12" cy="7" r="4" />
+						</svg>
+					</div>
+					<div class="profile-link-content">
+						<span class="profile-link-title">Role Selection</span>
+						<span class="profile-link-description">Update your learning persona and background</span>
+					</div>
+					<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="profile-link-chevron">
+						<polyline points="9 18 15 12 9 6" />
+					</svg>
+				</a>
+				<a href="/onboarding/goal-setting?from=settings" class="profile-link">
+					<div class="profile-link-icon">
+						<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+							<circle cx="12" cy="12" r="10" />
+							<circle cx="12" cy="12" r="6" />
+							<circle cx="12" cy="12" r="2" />
+						</svg>
+					</div>
+					<div class="profile-link-content">
+						<span class="profile-link-title">Goals & Track</span>
+						<span class="profile-link-description">Change your learning goals and preferred track</span>
+					</div>
+					<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="profile-link-chevron">
+						<polyline points="9 18 15 12 9 6" />
+					</svg>
+				</a>
+				<a href="/onboarding/api-setup?from=settings" class="profile-link">
+					<div class="profile-link-icon">
+						<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+							<rect x="2" y="2" width="20" height="8" rx="2" ry="2" />
+							<rect x="2" y="14" width="20" height="8" rx="2" ry="2" />
+							<line x1="6" y1="6" x2="6.01" y2="6" />
+							<line x1="6" y1="18" x2="6.01" y2="18" />
+						</svg>
+					</div>
+					<div class="profile-link-content">
+						<span class="profile-link-title">API Configuration</span>
+						<span class="profile-link-description">Manage your API key for the AI sandbox</span>
+					</div>
+					<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="profile-link-chevron">
+						<polyline points="9 18 15 12 9 6" />
+					</svg>
+				</a>
+			</div>
+		</section>
+
 		<!-- Danger Zone -->
 		<section class="settings-section danger-zone">
 			<h2 class="section-title">Danger Zone</h2>
@@ -675,5 +731,65 @@
 		display: flex;
 		justify-content: flex-end;
 		gap: var(--space-3);
+	}
+
+	/* Profile Links */
+	.profile-links {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2);
+	}
+
+	.profile-link {
+		display: flex;
+		align-items: center;
+		gap: var(--space-4);
+		padding: var(--space-4);
+		background-color: var(--color-bg-secondary);
+		border: var(--border-width) solid var(--color-border-primary);
+		border-radius: var(--radius-lg);
+		text-decoration: none;
+		transition: all var(--duration-150) var(--ease-out);
+	}
+
+	.profile-link:hover {
+		border-color: var(--color-primary-400);
+		box-shadow: var(--shadow-sm);
+		text-decoration: none;
+	}
+
+	.profile-link-icon {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 40px;
+		height: 40px;
+		border-radius: var(--radius-lg);
+		background-color: color-mix(in srgb, var(--color-primary-500) 10%, transparent);
+		color: var(--color-primary-500);
+		flex-shrink: 0;
+	}
+
+	.profile-link-content {
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+	}
+
+	.profile-link-title {
+		font-size: var(--text-sm);
+		font-weight: var(--font-medium);
+		color: var(--color-text-primary);
+	}
+
+	.profile-link-description {
+		font-size: var(--text-xs);
+		color: var(--color-text-secondary);
+	}
+
+	.profile-link-chevron {
+		color: var(--color-text-tertiary);
+		flex-shrink: 0;
 	}
 </style>

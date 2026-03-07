@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { ProgressRing, ProgressBar } from '$components';
+	import { ProgressRing, ProgressBar, EmptyState, MetricCard, DonutChart, ActivityChart, ExportMenu } from '$components';
 	import { enhance } from '$app/forms';
 	import type { PageData } from './$types';
 
@@ -39,9 +39,26 @@
 
 <div class="progress-page">
 	<header class="page-header">
-		<h1 class="page-title">Your Progress</h1>
-		<p class="page-description">Track your journey to becoming an AI Analyst</p>
+		<div class="page-header-row">
+			<div>
+				<h1 class="page-title">Your Progress</h1>
+				<p class="page-description">Track your journey to becoming an AI Analyst</p>
+			</div>
+			<ExportMenu title="Export" />
+		</div>
 	</header>
+
+	{#if data.overallProgress === 0 && data.recentActivity.length === 0}
+		<EmptyState
+			icon="rocket"
+			title="Your journey starts here"
+			description="Complete your first module to start tracking progress, earning streaks, and building your portfolio."
+			ctaText="Start Phase 1"
+			ctaHref="/learn/phase/1"
+			secondaryCtaText="View Syllabus"
+			secondaryCtaHref="/syllabus"
+		/>
+	{:else}
 
 	<!-- Overview Stats -->
 	<section class="overview-section">
@@ -56,49 +73,87 @@
 				</div>
 			</div>
 
-			<div class="overview-card">
-				<div class="stat-icon streak">
-					<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-						<path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
-					</svg>
-				</div>
-				<div class="stat-content">
-					<span class="stat-value">{data.currentStreak} days</span>
-					<span class="stat-label">Current Streak</span>
+			<MetricCard
+				label="Current Streak"
+				value={data.currentStreak}
+				format="streak"
+				icon="streak"
+				accentColor="var(--color-warning-500)"
+			/>
+			<MetricCard
+				label="Time Invested"
+				value={data.totalTimeSpent}
+				icon="time"
+				accentColor="var(--color-primary-500)"
+			/>
+			<MetricCard
+				label="Longest Streak"
+				value={data.longestStreak}
+				format="streak"
+				icon="trophy"
+				accentColor="var(--color-success-500)"
+			/>
+		</div>
+	</section>
+
+	<!-- Analytics Charts -->
+	<section class="analytics-section">
+		<h2 class="section-title">Learning Analytics</h2>
+		<div class="analytics-grid">
+			<div class="chart-card">
+				<h3 class="chart-title">Phase Completion</h3>
+				<div class="chart-container">
+					<DonutChart
+						segments={data.phaseProgress.map(p => ({
+							label: `Phase ${p.id}`,
+							value: p.progress,
+							color: `var(--color-phase-${p.id})`
+						}))}
+						size={180}
+						centerValue="{data.overallProgress}%"
+						centerLabel="Complete"
+					/>
 				</div>
 			</div>
-
-			<div class="overview-card">
-				<div class="stat-icon time">
-					<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-						<circle cx="12" cy="12" r="10" />
-						<polyline points="12 6 12 12 16 14" />
-					</svg>
-				</div>
-				<div class="stat-content">
-					<span class="stat-value">{data.totalTimeSpent}</span>
-					<span class="stat-label">Time Invested</span>
-				</div>
-			</div>
-
-			<div class="overview-card">
-				<div class="stat-icon trophy">
-					<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-						<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
-						<path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
-						<path d="M4 22h16" />
-						<path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
-						<path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
-						<path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
-					</svg>
-				</div>
-				<div class="stat-content">
-					<span class="stat-value">{data.longestStreak} days</span>
-					<span class="stat-label">Longest Streak</span>
+			<div class="chart-card">
+				<h3 class="chart-title">Weekly Activity</h3>
+				<div class="chart-container">
+					<ActivityChart
+						data={data.weeklyActivity || [
+							{ label: 'Mon', value: 0 },
+							{ label: 'Tue', value: 0 },
+							{ label: 'Wed', value: 0 },
+							{ label: 'Thu', value: 0 },
+							{ label: 'Fri', value: 0 },
+							{ label: 'Sat', value: 0 },
+							{ label: 'Sun', value: 0 }
+						]}
+					/>
 				</div>
 			</div>
 		</div>
 	</section>
+
+	<!-- Learning Journey -->
+	{#if data.recentActivity.length > 0}
+		<section class="journey-section">
+			<h2 class="section-title">Learning Journey</h2>
+			<div class="journey-timeline">
+				{#each data.recentActivity.slice(0, 8) as activity, i (i)}
+					<div class="journey-item">
+						<div class="journey-dot" class:module={activity.type === 'module'} class:lab={activity.type === 'lab'}></div>
+						{#if i < Math.min(data.recentActivity.length, 8) - 1}
+							<div class="journey-line"></div>
+						{/if}
+						<div class="journey-content">
+							<span class="journey-title">{activity.title}</span>
+							<span class="journey-time">{activity.time}</span>
+						</div>
+					</div>
+				{/each}
+			</div>
+		</section>
+	{/if}
 
 	<!-- Review Queue Section -->
 	{#if data.reviewQueue.length > 0 || data.dueReviewCount > 0}
@@ -302,6 +357,7 @@
 			</div>
 		</section>
 	</div>
+	{/if}
 </div>
 
 <style>
@@ -312,8 +368,14 @@
 	}
 
 	.page-header {
-		text-align: center;
 		margin-bottom: var(--space-8);
+	}
+
+	.page-header-row {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: var(--space-4);
 	}
 
 	.page-title {
@@ -398,6 +460,7 @@
 		font-size: var(--text-2xl);
 		font-weight: var(--font-bold);
 		color: var(--color-text-primary);
+		font-variant-numeric: tabular-nums;
 	}
 
 	.stat-icon {
@@ -435,11 +498,117 @@
 		font-size: var(--text-lg);
 		font-weight: var(--font-bold);
 		color: var(--color-text-primary);
+		font-variant-numeric: tabular-nums;
 	}
 
 	.stat-label {
 		font-size: var(--text-sm);
 		color: var(--color-text-secondary);
+	}
+
+	/* Analytics Section */
+	.analytics-section {
+		margin-bottom: var(--space-8);
+	}
+
+	.analytics-grid {
+		display: grid;
+		grid-template-columns: 1fr;
+		gap: var(--space-4);
+	}
+
+	@media (min-width: 768px) {
+		.analytics-grid {
+			grid-template-columns: 1fr 1fr;
+		}
+	}
+
+	.chart-card {
+		background-color: var(--color-bg-secondary);
+		border: var(--border-width) solid var(--color-border-primary);
+		border-radius: var(--radius-xl);
+		padding: var(--space-5);
+	}
+
+	.chart-title {
+		font-size: var(--text-sm);
+		font-weight: var(--font-semibold);
+		color: var(--color-text-primary);
+		margin: 0 0 var(--space-4) 0;
+	}
+
+	.chart-container {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+	}
+
+	/* Journey Section */
+	.journey-section {
+		margin-bottom: var(--space-8);
+	}
+
+	.journey-timeline {
+		display: flex;
+		flex-direction: column;
+		position: relative;
+		padding-left: var(--space-6);
+	}
+
+	.journey-item {
+		display: flex;
+		align-items: flex-start;
+		gap: var(--space-3);
+		position: relative;
+		padding-bottom: var(--space-4);
+	}
+
+	.journey-dot {
+		position: absolute;
+		left: calc(-1 * var(--space-6));
+		top: 4px;
+		width: 12px;
+		height: 12px;
+		border-radius: var(--radius-full);
+		border: 2px solid var(--color-border-primary);
+		background-color: var(--color-bg-primary);
+		z-index: 1;
+	}
+
+	.journey-dot.module {
+		border-color: var(--color-primary-500);
+		background-color: var(--color-primary-500);
+	}
+
+	.journey-dot.lab {
+		border-color: var(--color-secondary-500);
+		background-color: var(--color-secondary-500);
+	}
+
+	.journey-line {
+		position: absolute;
+		left: calc(-1 * var(--space-6) + 5px);
+		top: 16px;
+		bottom: 0;
+		width: 2px;
+		background-color: var(--color-border-secondary);
+	}
+
+	.journey-content {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+	}
+
+	.journey-title {
+		font-size: var(--text-sm);
+		font-weight: var(--font-medium);
+		color: var(--color-text-primary);
+	}
+
+	.journey-time {
+		font-size: var(--text-xs);
+		color: var(--color-text-tertiary);
 	}
 
 	/* Phases Section */
@@ -499,12 +668,14 @@
 	.modules-count {
 		font-size: var(--text-sm);
 		color: var(--color-text-secondary);
+		font-variant-numeric: tabular-nums;
 	}
 
 	.phase-percent {
 		font-size: var(--text-sm);
 		font-weight: var(--font-semibold);
 		color: var(--color-text-primary);
+		font-variant-numeric: tabular-nums;
 	}
 
 	/* Bottom Grid */

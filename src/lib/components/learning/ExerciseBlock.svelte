@@ -139,6 +139,15 @@
 							<span>Mark Complete</span>
 						{/if}
 					</button>
+					{#if exercise.type === 'practice' || exercise.type === 'analysis' || exercise.type === 'design'}
+						<a href="/sandbox?context={exercise.id}" class="sandbox-link">
+							<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+								<polyline points="4 17 10 11 4 5" />
+								<line x1="12" y1="19" x2="20" y2="19" />
+							</svg>
+							Try in Sandbox
+						</a>
+					{/if}
 				</div>
 			{/if}
 		</div>
@@ -275,6 +284,31 @@
 		margin-top: var(--space-4);
 		padding-top: var(--space-4);
 		border-top: var(--border-width) solid var(--color-border-secondary);
+		display: flex;
+		align-items: center;
+		gap: var(--space-3);
+		flex-wrap: wrap;
+	}
+
+	.sandbox-link {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-2);
+		padding: var(--space-2) var(--space-4);
+		font-size: var(--text-sm);
+		font-weight: var(--font-medium);
+		color: var(--color-text-secondary);
+		background: transparent;
+		border: var(--border-width) solid var(--color-border-primary);
+		border-radius: var(--radius-md);
+		text-decoration: none;
+		transition: all var(--duration-150) var(--ease-out);
+	}
+
+	.sandbox-link:hover {
+		border-color: var(--color-secondary-400);
+		color: var(--color-secondary-500);
+		background-color: var(--color-bg-tertiary);
 	}
 
 	.complete-btn {

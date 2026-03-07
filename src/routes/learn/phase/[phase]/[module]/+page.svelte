@@ -5,7 +5,9 @@
 		ContinueButton,
 		ConceptCard,
 		ExerciseBlock,
-		ChecklistBlock
+		ChecklistBlock,
+		Confetti,
+		ReadingModeToggle
 	} from '$components';
 	import type { ContentSection, ConceptDefinition, Exercise, Checklist, NavigationItem } from '$content/types';
 	import {
@@ -14,10 +16,11 @@
 		serializeSchema,
 		getModuleMeta
 	} from '$lib/seo';
-	import { onMount } from 'svelte';
+	import { onMount, onDestroy } from 'svelte';
 	import { browser } from '$app/environment';
 	import { untrack } from 'svelte';
 	import { trackModuleNavigation, trackModuleComplete, trackConceptUnderstood, trackExerciseComplete } from '$lib/analytics';
+	import { readingMode } from '$lib/stores/reading-mode';
 
 	interface SavedProgress {
 		sectionsViewed: string[];
@@ -114,6 +117,10 @@
 	let exercisesCompleted = $state<Set<string>>(new Set(initialProgress?.exercisesCompleted || []));
 	let checklistItems = $state<Record<string, Record<string, boolean>>>(initialProgress?.checklistItems || {});
 
+	// Completion celebration state
+	let showConfetti = $state(false);
+	let hasTriggeredConfetti = $state(false);
+
 	// Debounced auto-save for progress
 	let saveTimeout: ReturnType<typeof setTimeout> | null = null;
 	let isSaving = $state(false);
@@ -163,6 +170,17 @@
 				debouncedSave();
 			}
 		});
+	});
+
+	// Trigger confetti when all sections have been viewed
+	$effect(() => {
+		const totalSections = data.module.sections.length;
+		const viewedCount = viewedSections.size;
+		if (totalSections > 0 && viewedCount >= totalSections && !hasTriggeredConfetti) {
+			hasTriggeredConfetti = true;
+			showConfetti = true;
+			setTimeout(() => showConfetti = false, 3500);
+		}
 	});
 
 	// Section element refs for scroll tracking (using plain object for Svelte 5 compatibility)
@@ -337,6 +355,23 @@
 		return [];
 	}
 
+	// Reading mode: apply data attribute reactively
+	$effect(() => {
+		if (browser) {
+			if ($readingMode.active) {
+				document.documentElement.setAttribute('data-reading-mode', $readingMode.fontSize);
+			} else {
+				document.documentElement.removeAttribute('data-reading-mode');
+			}
+		}
+	});
+
+	onDestroy(() => {
+		if (browser) {
+			document.documentElement.removeAttribute('data-reading-mode');
+		}
+	});
+
 	// Navigation tracking
 	function handleNavClick(direction: 'next' | 'previous', targetTitle: string) {
 		trackModuleNavigation(direction, data.module.title, targetTitle);
@@ -375,6 +410,8 @@
 </svelte:head>
 
 <div class="module-page">
+	<Confetti active={showConfetti} />
+
 	<!-- Module Header -->
 	<header class="module-header">
 		<div class="breadcrumb">
@@ -383,6 +420,12 @@
 			<a href="/learn/phase/{data.phaseNumber}" class="breadcrumb-link">{data.phase.title}</a>
 			<span class="breadcrumb-separator">/</span>
 			<span class="breadcrumb-current">{data.module.title}</span>
+			{#if visibleSectionId}
+				<span class="breadcrumb-separator">/</span>
+				<span class="breadcrumb-current breadcrumb-section">
+					{data.module.sections.find(s => s.id === visibleSectionId)?.type?.toUpperCase() || ''}
+				</span>
+			{/if}
 		</div>
 
 		<h1 class="module-title">{data.module.title}</h1>
@@ -419,6 +462,13 @@
 			<span class="meta-item">
 				{data.module.sections.length} sections
 			</span>
+			<button class="reading-mode-btn" onclick={() => readingMode.toggle()} title="Toggle reading mode">
+				<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+					<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+					<path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+				</svg>
+				Reading Mode
+			</button>
 		</div>
 	</header>
 
@@ -440,6 +490,7 @@
 				id="section-{section.id}"
 				class="content-section"
 				data-section-id={section.id}
+				data-section-type={section.type}
 				bind:this={sectionRefs[section.id]}
 			>
 				<SectionDivider
@@ -464,6 +515,7 @@
 									{concept}
 									understood={conceptsUnderstood.has(concept.id)}
 									onToggleUnderstanding={handleConceptToggle}
+									bloomLevel={data.module.bloomLevel}
 								/>
 							{/each}
 						</div>
@@ -606,6 +658,8 @@
 			</a>
 		{/if}
 	</nav>
+
+	<ReadingModeToggle />
 </div>
 
 <style>
@@ -645,6 +699,13 @@
 	.breadcrumb-current {
 		color: var(--color-text-primary);
 		font-weight: var(--font-medium);
+	}
+
+	.breadcrumb-section {
+		color: var(--section-accent, var(--color-primary-500));
+		font-size: var(--text-xs);
+		font-weight: var(--font-semibold);
+		letter-spacing: 0.05em;
 	}
 
 	.module-title {
@@ -970,7 +1031,48 @@
 		color: var(--color-text-primary);
 	}
 
+	.content-section[data-section-type='why'] .section-body {
+		border-left: 3px solid var(--color-info-500);
+		padding-left: var(--space-5);
+	}
+
+	.content-section[data-section-type='what'] .section-body {
+		border-left: 3px solid var(--color-primary-500);
+		padding-left: var(--space-5);
+	}
+
+	.content-section[data-section-type='how'] .section-body {
+		border-left: 3px solid var(--color-success-500);
+		padding-left: var(--space-5);
+	}
+
 	.nav-link.next .nav-text {
 		text-align: right;
+	}
+
+	.reading-mode-btn {
+		display: none;
+		align-items: center;
+		gap: var(--space-1);
+		padding: var(--space-1) var(--space-2);
+		font-size: var(--text-xs);
+		font-weight: var(--font-medium);
+		color: var(--color-text-tertiary);
+		background: transparent;
+		border: var(--border-width) solid var(--color-border-primary);
+		border-radius: var(--radius-md);
+		cursor: pointer;
+		transition: all var(--duration-150) var(--ease-out);
+	}
+
+	.reading-mode-btn:hover {
+		color: var(--color-text-primary);
+		border-color: var(--color-primary-400);
+	}
+
+	@media (max-width: 1023px) {
+		.reading-mode-btn {
+			display: inline-flex;
+		}
 	}
 </style>

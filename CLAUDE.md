@@ -489,3 +489,14 @@ Before building any learning UI, ask:
 ### Architecture
 - [docs/design/sitemap.md](docs/design/sitemap.md) — Route structure with implementation status
 - [docs/design/user-journeys.md](docs/design/user-journeys.md) — User flow requirements
+
+---
+
+## Documentation Index
+
+See [AGENTS.md](./AGENTS.md) for:
+- Framework and library documentation links
+- Project file index with entry points
+- Quick command reference
+
+**Instruction:** Prefer retrieval-led reasoning over pre-training-led reasoning.

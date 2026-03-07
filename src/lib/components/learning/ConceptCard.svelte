@@ -10,21 +10,34 @@
 		onToggleUnderstanding?: (conceptId: string, understood: boolean) => void;
 		/** Compact mode for inline display */
 		compact?: boolean;
+		/** Bloom's taxonomy level */
+		bloomLevel?: string;
 	}
 
 	let {
 		concept,
 		understood = false,
 		onToggleUnderstanding,
-		compact = false
+		compact = false,
+		bloomLevel
 	}: Props = $props();
+
+	function getBloomCategory(level?: string): 'foundation' | 'application' | 'synthesis' {
+		if (!level) return 'foundation';
+		const l = level.toLowerCase();
+		if (l === 'remember' || l === 'understand') return 'foundation';
+		if (l === 'apply' || l === 'analyze') return 'application';
+		return 'synthesis';
+	}
+
+	let bloomCategory = $derived(getBloomCategory(bloomLevel));
 
 	function handleToggle() {
 		onToggleUnderstanding?.(concept.id, !understood);
 	}
 </script>
 
-<div class="concept-card" class:compact class:understood>
+<div class="concept-card" class:compact class:understood data-bloom={bloomCategory}>
 	<div class="concept-header">
 		<span class="concept-icon">
 			<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -34,6 +47,11 @@
 			</svg>
 		</span>
 		<span class="concept-label">Key Concept</span>
+		{#if bloomLevel}
+			<span class="bloom-badge" data-bloom={bloomCategory}>
+				{bloomLevel}
+			</span>
+		{/if}
 		{#if onToggleUnderstanding}
 			<button
 				class="understand-btn"
@@ -87,6 +105,20 @@
 		margin: var(--space-2) 0;
 	}
 
+	.concept-card[data-bloom='foundation'] {
+		border-left-color: var(--color-info-500);
+	}
+
+	.concept-card[data-bloom='application'] {
+		border-left-color: var(--color-primary-500);
+		background-color: color-mix(in srgb, var(--color-primary-500) 5%, var(--color-bg-secondary));
+	}
+
+	.concept-card[data-bloom='synthesis'] {
+		border-left-color: var(--color-secondary-500);
+		background-color: color-mix(in srgb, var(--color-secondary-500) 5%, var(--color-bg-secondary));
+	}
+
 	.concept-card.understood {
 		border-left-color: var(--color-success-500);
 	}
@@ -103,6 +135,14 @@
 		align-items: center;
 		justify-content: center;
 		color: var(--color-info-500);
+	}
+
+	.concept-card[data-bloom='application'] .concept-icon {
+		color: var(--color-primary-500);
+	}
+
+	.concept-card[data-bloom='synthesis'] .concept-icon {
+		color: var(--color-secondary-500);
 	}
 
 	.concept-label {
@@ -169,5 +209,28 @@
 
 	.concept-definition :global(code) {
 		font-size: 0.9em;
+	}
+
+	.bloom-badge {
+		font-size: var(--text-xs);
+		font-weight: var(--font-medium);
+		padding: 1px 6px;
+		border-radius: var(--radius-sm);
+		text-transform: capitalize;
+	}
+
+	.bloom-badge[data-bloom='foundation'] {
+		color: var(--color-info-600);
+		background-color: color-mix(in srgb, var(--color-info-500) 15%, transparent);
+	}
+
+	.bloom-badge[data-bloom='application'] {
+		color: var(--color-primary-600);
+		background-color: color-mix(in srgb, var(--color-primary-500) 15%, transparent);
+	}
+
+	.bloom-badge[data-bloom='synthesis'] {
+		color: var(--color-secondary-600);
+		background-color: color-mix(in srgb, var(--color-secondary-500) 15%, transparent);
 	}
 </style>

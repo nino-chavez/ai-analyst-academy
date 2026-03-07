@@ -20,6 +20,7 @@
 
 	let query = $state('');
 	let results = $state<SearchResult[]>([]);
+	let totalResults = $state(0);
 	let isLoading = $state(false);
 	let isOpen = $state(false);
 	let selectedIndex = $state(-1);
@@ -37,7 +38,10 @@
 
 		isLoading = true;
 		try {
-			results = await searchContent(query, maxResults);
+			// Fetch more than maxResults to detect if there are additional results
+			const allResults = await searchContent(query, 100);
+			totalResults = allResults.length;
+			results = allResults.slice(0, maxResults);
 			isOpen = results.length > 0;
 			selectedIndex = -1;
 		} catch (error) {
@@ -87,6 +91,7 @@
 		isOpen = false;
 		query = '';
 		results = [];
+		totalResults = 0;
 		selectedIndex = -1;
 		onClose?.();
 	}
@@ -248,6 +253,12 @@
 					</svg>
 				</button>
 			{/each}
+
+			{#if totalResults > maxResults}
+				<a href="/search?q={encodeURIComponent(query)}" class="see-all-link" onclick={() => { isOpen = false; }}>
+					See all {totalResults} results
+				</a>
+			{/if}
 		</div>
 	{/if}
 </div>
@@ -488,6 +499,22 @@
 	.search-result:hover .result-arrow,
 	.search-result.selected .result-arrow {
 		opacity: 1;
+	}
+
+	.see-all-link {
+		display: block;
+		padding: var(--space-3) var(--space-4);
+		font-size: var(--text-sm);
+		font-weight: var(--font-medium);
+		color: var(--color-primary-500);
+		text-align: center;
+		text-decoration: none;
+		border-top: var(--border-width) solid var(--color-border-secondary);
+		transition: background-color var(--duration-150) var(--ease-out);
+	}
+
+	.see-all-link:hover {
+		background-color: var(--color-bg-tertiary);
 	}
 
 	/* Hide on mobile - will be shown in a modal instead */

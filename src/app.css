@@ -1159,3 +1159,52 @@
     box-shadow: 0 0 0 3px var(--color-primary-900);
   }
 }
+
+@layer utilities {
+  .tabular-nums { font-variant-numeric: tabular-nums; }
+}
+
+/* ===== Print Styles ===== */
+@media print {
+	body {
+		background: white !important;
+		color: black !important;
+	}
+
+	.help-drawer,
+	.help-backdrop,
+	header nav,
+	.export-menu,
+	.sidebar,
+	.skip-link {
+		display: none !important;
+	}
+}
+
+/* ===== Reading Mode ===== */
+[data-reading-mode] .module-header,
+[data-reading-mode] .section-progress-wrapper {
+	display: none;
+}
+
+[data-reading-mode='small'] .section-body {
+	font-size: var(--text-base);
+}
+
+[data-reading-mode='medium'] .section-body {
+	font-size: var(--text-lg);
+}
+
+[data-reading-mode='large'] .section-body {
+	font-size: var(--text-xl);
+}
+
+[data-reading-mode] .section-body {
+	max-width: 60ch;
+	margin-left: auto;
+	margin-right: auto;
+}
+
+[data-reading-mode] .content-flow {
+	padding-bottom: 60px; /* Space for reading bar */
+}

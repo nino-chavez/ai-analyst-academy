@@ -6,7 +6,8 @@
 	import { page } from '$app/stores';
 	import { setContext } from 'svelte';
 	import { browser } from '$app/environment';
-	import { Header } from '$components';
+	import { Header, HelpDrawer } from '$components';
+	import { helpDrawerOpen } from '$lib/stores/help-drawer';
 	import { inject } from '@vercel/analytics';
 	import { injectSpeedInsights } from '@vercel/speed-insights/sveltekit';
 
@@ -108,6 +109,13 @@
 		const target = event.target as HTMLElement;
 		const isTyping = target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable;
 
+		// "?" key to toggle help drawer (only if not typing)
+		if (event.key === '?' && !isTyping) {
+			event.preventDefault();
+			helpDrawerOpen.toggle();
+			return;
+		}
+
 		// "/" key to focus search (only if not already typing)
 		if (event.key === '/' && !isTyping) {
 			event.preventDefault();
@@ -173,6 +181,7 @@
 
 <div class="app-container" class:with-header={showHeader} class:is-learn={isLearnPage}>
 	{@render children()}
+	<HelpDrawer />
 </div>
 
 <style>
